@@ -1,0 +1,2590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Vibe Coding</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0d1117;
+  --text: #c9d1d9;
+  --text-secondary: #6e7681;
+  --accent: #58a6ff;
+  --card-bg: #161b22;
+  --border: #30363d;
+  --shadow: rgba(0,0,0,0.3);
+  --green: #3fb950;
+  --red: #f85149;
+  --yellow: #d29922;
+  --purple: #bc8cff;
+}
+
+.light {
+  --bg: #f6f8fa;
+  --text: #24292f;
+  --text-secondary: #6e7781;
+  --accent: #0969da;
+  --card-bg: #ffffff;
+  --border: #d0d7de;
+  --shadow: rgba(0,0,0,0.06);
+  --green: #1a7f37;
+  --red: #cf222e;
+  --yellow: #9a6700;
+  --purple: #8250df;
+}
+
+.green {
+  --bg: #0d1208;
+  --text: #afd9a7;
+  --text-secondary: #5a7d55;
+  --accent: #3fb950;
+  --card-bg: #121a0e;
+  --border: #243b1f;
+  --shadow: rgba(0,0,0,0.3);
+  --green: #56d364;
+  --red: #f85149;
+  --yellow: #d29922;
+  --purple: #a5d6ff;
+}
+
+.blue {
+  --bg: #0b1628;
+  --text: #a8c7e6;
+  --text-secondary: #5a7d9f;
+  --accent: #58a6ff;
+  --card-bg: #101e36;
+  --border: #1c3050;
+  --shadow: rgba(0,0,0,0.3);
+  --green: #3fb950;
+  --red: #f85149;
+  --yellow: #d29922;
+  --purple: #bc8cff;
+}
+
+body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.3s, color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ===== 书架页 ===== */
+.bookshelf {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px 16px;
+  min-height: 100vh;
+}
+
+.bookshelf-header {
+  text-align: center;
+  padding: 40px 0 30px;
+  position: relative;
+}
+
+.night-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 300;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px var(--shadow);
+  transition: background 0.3s, border-color 0.3s;
+  line-height: 1;
+}
+
+.night-toggle:active { opacity: 0.7; }
+
+.bookshelf-header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 2px;
+  font-family: "SF Mono", "Fira Code", "Courier New", monospace;
+}
+
+.bookshelf-header .subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+  font-family: "SF Mono", "Fira Code", monospace;
+}
+
+.book-info {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 12px var(--shadow);
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+}
+
+.book-info .tag {
+  display: inline-block;
+  font-size: 12px;
+  background: var(--accent);
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+  margin-right: 6px;
+}
+
+.book-info .tag.green { background: var(--green); }
+.book-info .tag.yellow { background: var(--yellow); color: #000; }
+
+.book-info .desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+.book-info .continue-btn {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.book-info .continue-btn:active { opacity: 0.8; }
+
+.chapter-list {
+  background: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: 0 2px 12px var(--shadow);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.chapter-list-title {
+  font-size: 16px;
+  font-weight: 600;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chapter-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.chapter-item:last-child { border-bottom: none; }
+.chapter-item:active { background: var(--border); }
+
+.chapter-item .ch-title { font-size: 15px; flex: 1; }
+
+.chapter-item .ch-read {
+  font-size: 12px;
+  color: var(--accent);
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+/* ===== 阅读页 ===== */
+.reader {
+  display: none;
+  max-width: 600px;
+  margin: 0 auto;
+  min-height: 100vh;
+  position: relative;
+}
+
+.reader-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  transition: transform 0.3s;
+}
+
+.reader-topbar.hidden { transform: translateY(-100%); }
+
+.back-btn {
+  background: none;
+  border: none;
+  font-size: 15px;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.reader-topbar .ch-name {
+  font-size: 14px;
+  color: var(--text-secondary);
+  flex: 1;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0 12px;
+}
+
+.reader-content {
+  padding: 20px 18px 100px;
+}
+
+.reader-content h2 {
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 28px;
+  color: var(--accent);
+}
+
+.reader-content p {
+  font-size: 17px;
+  line-height: 1.9;
+  text-indent: 2em;
+  margin-bottom: 12px;
+}
+
+.reader-content p.system-text {
+  text-indent: 0;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* 代码面板 */
+.reader-content .system-panel {
+  background: linear-gradient(135deg, rgba(88,166,255,0.08), rgba(88,166,255,0.02));
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 14px 16px;
+  margin: 16px 0;
+  font-family: "SF Mono", "Fira Code", "Courier New", monospace;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--accent);
+}
+
+.system-panel .panel-title {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  opacity: 0.7;
+}
+
+.system-panel .panel-line {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+}
+
+/* 代码块特效 */
+.reader-content .levelup {
+  text-align: center;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--green);
+  margin: 20px 0;
+  padding: 12px;
+  background: linear-gradient(90deg, transparent, rgba(63,185,80,0.1), transparent);
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px rgba(63,185,80,0.3);
+  font-family: "SF Mono", "Fira Code", monospace;
+}
+
+/* 内心独白 */
+.reader-content p.thought {
+  text-indent: 0;
+  font-style: italic;
+  color: var(--text-secondary);
+  border-left: 2px solid var(--text-secondary);
+  padding-left: 14px;
+  margin: 14px 0;
+  line-height: 1.8;
+}
+
+/* 笔记/终端样式 */
+.reader-content .notebook {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 16px 0;
+  font-family: "SF Mono", "Fira Code", "Courier New", monospace;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--green);
+}
+
+.notebook .nb-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+
+/* 强调段落 */
+.reader-content p.emphasis {
+  text-indent: 0;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 24px 0;
+  letter-spacing: 1px;
+}
+
+/* 时间标记 */
+.reader-content .time-stamp {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin: 24px 0 16px;
+  font-family: "SF Mono", "Fira Code", monospace;
+}
+
+/* 数据条 */
+.reader-content .stat-bar {
+  display: flex;
+  align-items: center;
+  margin: 4px 0;
+  font-family: "SF Mono", "Fira Code", monospace;
+  font-size: 13px;
+}
+
+.stat-bar .stat-name {
+  width: 120px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.stat-bar .stat-track {
+  flex: 1;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  margin: 0 8px;
+  overflow: hidden;
+}
+
+.stat-bar .stat-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+
+.stat-bar .stat-val {
+  width: 60px;
+  text-align: right;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.reader-content .separator {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 28px 0;
+  letter-spacing: 8px;
+}
+
+.reader-content .end-mark {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+/* ===== 底部导航 ===== */
+.reader-bottombar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 600px;
+  background: var(--card-bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 10px 0;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 100;
+  transition: transform 0.3s;
+}
+
+.reader-bottombar.hidden { transform: translate(-50%, 100%); }
+
+.nav-btn {
+  background: none;
+  border: none;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+  padding: 8px 16px;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+
+.nav-btn:active { background: var(--border); }
+.nav-btn:disabled { color: var(--text-secondary); opacity: 0.4; }
+
+/* ===== 设置面板 ===== */
+.settings-panel {
+  display: none;
+  position: fixed;
+  bottom: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 568px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: 0 -4px 20px var(--shadow);
+  padding: 20px;
+  z-index: 200;
+  border: 1px solid var(--border);
+}
+
+.settings-panel.show { display: block; }
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.setting-row:last-child { margin-bottom: 0; }
+
+.setting-label {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.setting-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.size-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.size-btn:active { background: var(--border); }
+
+.size-value {
+  font-size: 14px;
+  min-width: 30px;
+  text-align: center;
+}
+
+.theme-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.theme-btn.active { border-color: var(--accent); }
+.theme-btn[data-theme="dark"] { background: #0d1117; }
+.theme-btn[data-theme="light"] { background: #f6f8fa; }
+.theme-btn[data-theme="green"] { background: #0d1208; }
+.theme-btn[data-theme="blue"] { background: #0b1628; }
+
+/* ===== 进度条 ===== */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  z-index: 999;
+  transition: width 0.1s;
+}
+
+::-webkit-scrollbar { width: 0; }
+
+@media (min-width: 601px) {
+  .bookshelf, .reader { max-width: 600px; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<button class="night-toggle" id="nightToggle" onclick="toggleNight()" aria-label="切换主题">
+  <span id="nightIcon">☀️</span>
+</button>
+
+<!-- ===== 书架页 ===== -->
+<div class="bookshelf" id="bookshelf">
+  <div class="bookshelf-header">
+    <h1>$ vibe_coding</h1>
+    <div class="subtitle">AI时代 / 币圈 / 草根创业</div>
+  </div>
+
+  <div class="book-info">
+    <span class="tag">连载中</span>
+    <span class="tag green">2025</span>
+    <span class="tag yellow">Vibe Coding</span>
+    <div class="desc">
+      陈默，29岁，大专学历，不会写一行代码。靠着在币圈冲meme币，他赚到了人生中第一个3000万。但财富自由的他很快发现——钱会贬值，认知不会。当他第一次打开Claude Code的终端界面，输入那句"帮我做一个网站"的时候，一个全新的世界在他面前展开了。这是一个不会编程的人，用AI改写命运的故事。
+    </div>
+    <button class="continue-btn" id="continueBtn" onclick="continueReading()">继续阅读</button>
+  </div>
+
+  <div class="chapter-list">
+    <div class="chapter-list-title">目录</div>
+    <div id="chapterListContainer"></div>
+  </div>
+</div>
+
+<!-- ===== 阅读页 ===== -->
+<div class="reader" id="reader">
+  <div class="reader-topbar" id="topbar">
+    <button class="back-btn" onclick="goBack()">← 返回</button>
+    <span class="ch-name" id="readerChName"></span>
+    <span style="width:50px"></span>
+  </div>
+
+  <div class="reader-content" id="readerContent"></div>
+
+  <div class="reader-bottombar" id="bottombar">
+    <button class="nav-btn" id="prevBtn" onclick="prevChapter()">上一章</button>
+    <button class="nav-btn" onclick="toggleSettings()">设置</button>
+    <button class="nav-btn" id="nextBtn" onclick="nextChapter()">下一章</button>
+  </div>
+
+  <div class="settings-panel" id="settingsPanel">
+    <div class="setting-row">
+      <span class="setting-label">字号</span>
+      <div class="setting-controls">
+        <button class="size-btn" onclick="changeFontSize(-1)">−</button>
+        <span class="size-value" id="fontSizeVal">17</span>
+        <button class="size-btn" onclick="changeFontSize(1)">+</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">主题</span>
+      <div class="setting-controls">
+        <button class="theme-btn" data-theme="dark" onclick="setTheme('dark')"></button>
+        <button class="theme-btn" data-theme="light" onclick="setTheme('light')"></button>
+        <button class="theme-btn" data-theme="green" onclick="setTheme('green')"></button>
+        <button class="theme-btn" data-theme="blue" onclick="setTheme('blue')"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 章节数据 =====
+const chapters = [
+{
+  title: "第一章 财富自由之后",
+  content: `陈默坐在深圳南山区一间120平的公寓里，盯着手机上的数字。
+
+钱包余额：4,217,839 USDT。
+
+按当天汇率，约合人民币3070万。
+
+他把手机翻过来扣在桌上。
+
+二十九岁。大专学历。前深圳富士康产线质检员。现在——一个拥有三千万人民币流动资产的"自由人"。
+
+如果这是一个爽文，他现在应该买豪车、住别墅、左拥右抱。
+
+但现实是——他已经在这间公寓里坐了三天了。
+
+没有出门。没有打电话。外卖点了九次。垃圾桶里全是空的可乐罐和外卖盒。窗帘拉着。屏幕的蓝光是房间里唯一的光源。
+
+{{T: 钱到手了。然后呢？三千万。听起来很多。但放在深圳——一套像样的房子就要一千万。买完房、交完税、留够生活费——还剩多少？一千五？两千万？按每年5%的通胀率——十年后这些钱只值现在的一半。二十年后——一个普通白领的退休金水平。所以三千万不是"财富自由"。三千万是"暂时自由"。你暂时不用上班了。但如果你什么都不做——这些钱会像冰块一样融化。慢慢地。无声地。直到有一天你发现——你又变成了那个在富士康产线上数螺丝的人。}}
+
+他站起来。
+
+走到窗边。
+
+拉开窗帘。
+
+深圳的夜景在42楼的高度看起来像一块巨大的电路板——路灯是焊点，车流是电流，高楼是芯片。
+
+他的手机亮了。
+
+微信群消息。
+
+"土狗研究院"——一个200人的meme币交流群。他在这个群里潜水了半年，然后靠群里一个叫"阿杰"的人的情报，在三月份冲进了一个叫$PEPEKING的meme币。
+
+进场价格：0.00000003美元。
+
+出场价格：0.0000047美元。
+
+150倍。
+
+用了80万美元的本金。翻成了1200万美元。
+
+加上之前积累的底仓——总资产冲到了4200多万USDT。
+
+群里现在在讨论下一个百倍币。
+
+"兄弟们！$DOGWIF新链上了！Solana上刚部署！Twitter喊单的KOL已经有十几个了！"
+
+"假的吧？昨天那个$CATKING不也是这么说的？进去就被砸了。"
+
+"你懂个屁。$DOGWIF的持仓分布很健康——前十地址只占15%。dev没有留币。Dexscreener上24小时交易量已经破200万了。"
+
+陈默看了一眼。
+
+没有回复。
+
+把手机放下了。
+
+{{T: 我不冲了。这把赚够了。Meme币的钱——是命换的。不是技术换的，不是认知换的——是命。是你在凌晨三点盯着K线图的那种焦虑，是你看到钱包数字归零时的绝望，是你每一次"梭哈"按下去那一瞬间的心跳停拍。150倍。听起来像神话。但在这之前——我亏过两次。第一次亏了30万。第二次亏了80万。那两次——我在出租屋里整整一周没有出门。那种感觉——不是心痛。是物理性的——胸口有一块石头压着，呼吸都困难。我不想再经历了。三千万够了。但——接下来做什么？}}
+
+他打开了笔记本电脑。
+
+一台MacBook Pro。去年赚到第一笔钱之后买的。他用它做的最多的事情是看YouTube和刷Twitter。
+
+今天——他打开了YouTube。
+
+但不是看meme币的分析视频。
+
+他搜索了一个关键词："AI赚钱 2025"。
+
+结果铺天盖地。
+
+"用ChatGPT一个月赚10万的方法！"
+"AI写代码！零基础也能做App！"
+"2025年最赚钱的AI副业——Vibe Coding！"
+
+他点开了最后一个视频。
+
+标题是："什么是Vibe Coding？不会写代码的人如何用AI做出产品？"
+
+视频的主讲人是一个年轻的华人，坐在一间简洁的工作室里。
+
+"大家好，我是Kevin。今天聊一个概念——Vibe Coding。这个词最早是Andrej Karpathy提出的——对，就是那个OpenAI的联合创始人、特斯拉前AI总监。他说：'我现在写代码的方式完全变了。我不再真正写代码——我只是描述我想要什么，然后AI帮我实现。我把这叫做Vibe Coding。'"
+
+"简单说——Vibe Coding就是：你不需要懂编程语言，你只需要知道你想做什么。然后用自然语言告诉AI——让AI帮你写代码、调试、部署。你是导演，AI是全栈工程师。"
+
+"2025年，最强大的Vibe Coding工具是——Claude Code。它是Anthropic推出的一个命令行AI编程助手。你在终端里跟它对话，它帮你写代码、修bug、管理文件、甚至直接部署到云服务器上。"
+
+陈默看完了整个视频。
+
+二十三分钟。
+
+他又看了三个相关视频。
+
+然后——他做了一件事。
+
+他打开了Google，搜索了"Claude Code 安装教程"。`
+},
+{
+  title: "第二章 终端",
+  content: `凌晨两点。
+
+陈默面前的MacBook屏幕上是一片黑色——终端界面。
+
+他花了三个小时完成了以下步骤：
+
+1. 注册了Anthropic账号
+2. 绑定了信用卡（Max Plan，100美元/月）
+3. 按照教程安装了Node.js
+4. 在终端里输入了npm install -g @anthropic-ai/claude-code
+5. 然后输入了claude
+
+屏幕上出现了一行字：
+
+{{NOTE}}
+## Terminal
+$ claude
+╭──────────────────────────────────╮
+│  Welcome to Claude Code v1.0.26  │
+│  Type your request to get started│
+╰──────────────────────────────────╯
+>
+{{/NOTE}}
+
+光标在闪。
+
+等待他输入。
+
+他的手指悬在键盘上方。
+
+{{T: 好了。现在怎么办？我要做什么？我不会写代码。我连HTML和CSS是什么都不知道。我只知道——YouTube视频里那个叫Kevin的人说"你不需要会写代码，你只需要知道你想做什么"。但问题是——我连"想做什么"都不知道。}}
+
+他盯着光标看了两分钟。
+
+然后打了一句话：
+
+{{NOTE}}
+## Terminal
+> 你好。我不会写代码。我是一个完全零基础的人。我想用你来做一些能赚钱的东西。但我不知道从哪里开始。你能帮我吗？
+{{/NOTE}}
+
+回车。
+
+Claude的回复几乎是瞬间的：
+
+{{NOTE}}
+## Claude
+当然可以。我可以帮你从零开始构建产品。
+
+首先，让我了解你的情况：
+1. 你有什么技能或专业知识？（不一定是技术相关的）
+2. 你的目标用户是谁？
+3. 你有预算吗？
+4. 你想做一个什么类型的产品？（网站、App、工具、SaaS...）
+
+如果你还没想清楚也没关系——我们可以一起brainstorm。
+{{/NOTE}}
+
+陈默看着屏幕。
+
+然后他开始打字。
+
+{{NOTE}}
+## Terminal
+> 1. 我最熟悉的领域是加密货币，特别是meme币。我在这个领域赚了不少钱。
+> 2. 目标用户：和我一样的散户，想在币圈找机会的人。
+> 3. 预算不是问题。
+> 4. 我不知道做什么类型。你建议呢？
+{{/NOTE}}
+
+Claude的回复：
+
+{{NOTE}}
+## Claude
+基于你的背景，这里有几个方向：
+
+**方向1：Meme币信号/监控工具**
+- 实时监控新部署的meme币合约
+- 自动分析持仓分布、dev行为、社交媒体热度
+- 给散户提供"早期发现"信号
+- 商业模式：订阅制，月费29-99美元
+
+**方向2：加密货币数据看板**
+- 把链上数据可视化——鲸鱼动向、资金流入流出、热门代币排行
+- 商业模式：免费增值（Freemium），高级功能付费
+
+**方向3：AI驱动的交易日志**
+- 帮助交易者记录和分析自己的交易
+- AI自动生成复盘报告
+- 商业模式：SaaS订阅
+
+你对哪个方向感兴趣？或者有没有其他想法？
+{{/NOTE}}
+
+陈默看了看这三个方向。
+
+方向1。
+
+他脑子里闪过了一个画面——三月份，他在$PEPEKING上赚到150倍之前，阿杰在群里发的那条消息：
+
+"兄弟们，链上数据异常——有一个新部署的合约，dev没有留币，前10持仓只占8%，Twitter上已经有3个万粉KOL在喊了。名字叫$PEPEKING。"
+
+那条消息——是他赚到3000万的起点。
+
+如果——有一个工具——能自动做阿杰做的事情呢？
+
+自动扫描新合约。自动分析持仓。自动追踪KOL动向。自动给出"值不值得冲"的信号。
+
+{{T: 这不是一个工具。这是一个——印钞机。在meme币的世界里——信息就是钱。早一分钟知道一个好消息，就能多赚十倍。如果我能做出一个工具，让散户比别人早知道——他们会付钱的。不是29美元。是299美元。是2999美元。因为一个准确的信号带来的回报——可能是十万美元。你会为一个能赚十万美元的信号付3000美元吗？当然会。}}
+
+他打字：
+
+{{NOTE}}
+## Terminal
+> 方向1。我要做一个meme币信号监控工具。但我要做得比市面上所有的都好。我有3000万人民币。预算不是问题。我需要你帮我——从第一行代码开始。
+{{/NOTE}}
+
+Claude回复：
+
+{{NOTE}}
+## Claude
+好的。让我们开始。
+
+首先，我来帮你搭建项目的基础结构。这个工具我们可以叫它——你想取什么名字？
+{{/NOTE}}
+
+陈默想了想。
+
+打了两个字：
+
+{{NOTE}}
+## Terminal
+> 链眼。
+{{/NOTE}}
+
+{{T: 链眼。区块链的眼睛。看到别人看不到的东西。就像我在币圈靠"眼光"赚到了三千万——现在我要把这个"眼光"变成一个产品。卖给所有人。}}
+
+{{NOTE}}
+## Claude
+链眼。很好的名字。
+
+让我来创建项目结构——
+
+正在创建 /Users/chenmo/chainvision/...
+├── package.json
+├── src/
+│   ├── index.ts
+│   ├── scanner/          # 链上合约扫描器
+│   ├── analyzer/         # 持仓分析引擎
+│   ├── social/           # 社交媒体追踪
+│   ├── signal/           # 信号生成器
+│   └── web/              # 前端看板
+├── .env.example
+└── README.md
+
+项目已创建。接下来——你想先从哪个模块开始？
+{{/NOTE}}
+
+陈默看着屏幕上的目录结构。
+
+他不知道ts是什么。不知道package.json是什么。不知道.env是什么。
+
+但他知道一件事——这个东西在动了。
+
+他的产品——在被创造的过程中。
+
+凌晨两点四十分。
+
+他又倒了一杯咖啡。
+
+然后打字：
+
+{{NOTE}}
+## Terminal
+> 从扫描器开始。我要能实时扫描Solana链上新部署的代币合约。每一个新合约出来——我要在30秒内知道。
+{{/NOTE}}
+
+Claude开始写代码。
+
+屏幕上，一行行他看不懂的代码像瀑布一样往下滚。
+
+TypeScript。WebSocket。Solana RPC。JSON解析。异步函数。
+
+他一个字都不认识。
+
+但他看着它们出现在屏幕上——有一种奇妙的感觉。
+
+像是在看一个翻译器工作。
+
+他说的是中文——"我要扫描Solana上的新合约"。
+
+Claude翻译成了计算机能听懂的语言。
+
+然后计算机就去做了。
+
+{{T: 这就是Vibe Coding？我说话——AI写代码——电脑执行？这也太……简单了吧？不对。不能说简单。代码很复杂。但"让代码产生"这件事——变简单了。以前你需要学四年计算机才能写出这些东西。现在你只需要——说清楚你要什么。"说清楚你要什么"——这才是真正的技能。而这个技能——我在币圈练了三年。因为在币圈——看懂一个项目的核心逻辑，三句话说清楚它为什么能涨或者为什么会归零——这就是生存技能。原来——我以为我什么都不会。但其实——我会的东西，只是不叫"编程"。它叫——产品思维。}}
+
+天亮了。
+
+他没有睡觉。
+
+但他不困。
+
+因为屏幕上——他的"链眼"——已经有了第一个可以运行的模块。
+
+扫描器。
+
+实时监控Solana链上的新代币部署。
+
+延迟：不到十秒。`
+},
+{
+  title: "第三章 第一个Bug",
+  content: `第二天下午三点。
+
+陈默醒了。
+
+准确地说——他是被一阵手机铃声吵醒的。趴在桌子上睡着了。脸上印了键盘的痕迹。
+
+手机上是一个未接来电。
+
+阿杰。
+
+他回拨过去。
+
+"默哥！你昨晚怎么不回消息？群里炸了——$DOGWIF冲到了500万市值！你进了没？"
+
+"没进。"
+
+"没进？？你这——三千万的身家，不冲一下？"
+
+"我在做一个东西。"
+
+"做什么东西？"
+
+"一个工具。扫描链上新币的。"
+
+电话那头沉默了三秒。
+
+"你会写代码？"
+
+"不会。AI帮我写的。"
+
+又沉默了三秒。
+
+"……你认真的？"
+
+"认真的。阿杰，我有个问题——你平时是怎么发现新币的？从发现到决定'冲'，你的判断流程是什么？"
+
+阿杰是圈内有名的"狗庄嗅探器"——他能在一个meme币起飞之前24小时内发现它。他的判断流程是陈默花了半年时间才摸清楚的。
+
+"你问这个干嘛？"
+
+"我想把你的判断流程——写成代码。让机器自动做你做的事情。"
+
+长时间的沉默。
+
+"默哥。"阿杰的声音变得认真了。"你要做这个——我可以帮你。但你要给我分成。"
+
+"多少？"
+
+"做出来之后——10%的收入。"
+
+"5%。但你要把你的全部判断逻辑告诉我。每一个细节。"
+
+"……成交。"
+
+——
+
+挂了电话。
+
+陈默打开Claude Code。
+
+昨晚写的扫描器代码还在。他试了一下——运行了。
+
+终端开始输出：
+
+{{NOTE}}
+## Terminal
+$ npm run scan
+[14:32:01] 扫描器启动...连接Solana RPC...
+[14:32:02] 正在监听新代币部署事件...
+[14:32:15] 新代币检测到: $CATMOON | 合约: 7xK9...3nPq | 部署时间: 14:32:12
+[14:32:18] 新代币检测到: $ELONDOGE | 合约: Bm4F...8wRt | 部署时间: 14:32:16
+[14:32:22] 新代币检测到: $SHIBKING | 合约: 9pL2...4kMn | 部署时间: 14:32:20
+{{/NOTE}}
+
+代币合约在屏幕上不断刷新。每隔几秒就有一个新的。
+
+Solana链上每天有上万个新代币被部署。其中99%是垃圾——rug pull（跑路盘）、蜜罐、零流动性的废币。只有不到1%有真正的价值。
+
+阿杰的"判断流程"就是用来过滤这99%垃圾的。
+
+陈默拿出一张纸。
+
+开始写阿杰刚才在电话里告诉他的流程——
+
+{{PANEL}}
+## 阿杰的meme币筛选逻辑 v1.0
+第一关：合约安全检查
+- Dev是否renounce了ownership？（放弃了合约控制权）
+- 是否有隐藏的mint函数？（可以无限增发）
+- 买卖税率是否正常？（超过5%大概率是骗局）
+- 流动性是否锁定？锁了多久？
+
+第二关：持仓分布分析
+- 前10地址持仓占比 < 20%
+- 前1地址（排除DEX池子）持仓 < 5%
+- 是否有集中转账行为？（多个地址从同一来源获得代币=内部人控盘）
+
+第三关：社交媒体热度
+- Twitter上是否有 > 1万粉丝的KOL提及？
+- 提及时间是否在代币部署后24小时内？
+- KOL的历史推荐准确率？
+
+第四关：资金流入趋势
+- 部署后1小时内的买入地址数 > 100
+- 平均买入金额 > 50 USDT
+- 是否有Smart Money地址（已知的盈利钱包）参与？
+{{/PANEL}}
+
+他把这张纸上的内容打给了Claude：
+
+{{NOTE}}
+## Terminal
+> 我现在有一套meme币的筛选逻辑。我需要你帮我把它实现成代码。每一个新检测到的代币——都要经过这四关筛选。只有全部通过的——才推送信号给我。这是筛选逻辑的详细描述：[粘贴了上面的内容]
+{{/NOTE}}
+
+Claude的回复：
+
+{{NOTE}}
+## Claude
+理解了。我来实现这套四层筛选系统。
+
+需要调用以下外部API：
+1. Solana RPC + Helius API — 合约分析和持仓查询
+2. GoPlus Security API — 合约安全检测
+3. Twitter API v2 — KOL提及追踪
+4. Birdeye API — DEX交易数据
+
+你有这些API的key吗？如果没有，我来帮你申请。
+{{/NOTE}}
+
+陈默：
+
+{{NOTE}}
+## Terminal
+> 没有。帮我全部申请。
+{{/NOTE}}
+
+接下来的两个小时——Claude带着他一步步注册了四个API平台、获取了API key、配置了环境变量。
+
+他不懂任何技术细节。
+
+但Claude的每一步指引都像在和一个五岁小孩说话一样清晰——"打开这个网站"、"点击右上角的Sign Up"、"把这个key复制粘贴到这里"。
+
+下午五点。
+
+四层筛选系统写完了。
+
+他运行了一下。
+
+{{NOTE}}
+## Terminal
+$ npm run analyze
+[17:02:33] 分析引擎启动...
+[17:02:34] 正在处理队列中的代币...
+[17:02:35] $CATMOON — 第一关未通过 ❌（检测到隐藏mint函数）
+[17:02:36] $ELONDOGE — 第一关未通过 ❌（买卖税率12%，超过阈值）
+[17:02:37] $SHIBKING — 第一关通过 ✅ → 第二关分析中...
+[17:02:39] $SHIBKING — 第二关未通过 ❌（前1地址持仓23%，超过阈值）
+[17:02:40] 过去1小时扫描代币：47个 | 通过率：0%
+{{/NOTE}}
+
+47个代币。全部被过滤掉了。
+
+"正常。"陈默自言自语。"99%都是垃圾。"
+
+他继续挂着。
+
+晚上八点。
+
+{{NOTE}}
+## Terminal
+[20:14:22] $PEPEGOLD — 第一关通过 ✅ → 第二关通过 ✅ → 第三关分析中...
+[20:14:25] $PEPEGOLD — 第三关通过 ✅（@CryptoKingX 41K粉丝 已提及，历史准确率38%）
+[20:14:27] $PEPEGOLD — 第四关分析中...
+[20:14:30] ERROR: Unhandled promise rejection — Cannot read property 'transactions' of undefined
+[20:14:30] Process crashed.
+{{/NOTE}}
+
+他盯着屏幕上的红字。
+
+ERROR。
+
+他人生中遇到的第一个bug。
+
+{{T: 它崩了。代码崩了。我不知道为什么。"Cannot read property 'transactions' of undefined"——这是什么意思？我看不懂。我一个字都看不懂。但是——}}
+
+他打字：
+
+{{NOTE}}
+## Terminal
+> 报错了。"Cannot read property 'transactions' of undefined"。帮我修。
+{{/NOTE}}
+
+Claude：
+
+{{NOTE}}
+## Claude
+我看到了问题。在第四关的资金流入分析模块中，当代币刚部署不久、交易数据还没被Birdeye索引时，API返回了undefined。我来加一个空值检查和重试机制。
+
+正在修复...
+
+✅ 已修复。同时增加了：
+1. 所有API调用的错误处理（try-catch）
+2. 自动重试机制（最多3次，间隔5秒）
+3. 更友好的错误日志输出
+
+要我重新运行吗？
+{{/NOTE}}
+
+陈默：
+
+{{NOTE}}
+## Terminal
+> 运行。
+{{/NOTE}}
+
+三十秒后。
+
+{{NOTE}}
+## Terminal
+[20:15:42] 重新分析 $PEPEGOLD...
+[20:15:43] 第四关分析中...（API重试第1次）
+[20:15:49] 第四关分析中...（API重试第2次）
+[20:15:55] $PEPEGOLD — 第四关通过 ✅
+[20:15:55] ══════════════════════════════════════
+[20:15:55] 🚀 信号: $PEPEGOLD 通过全部四关筛选！
+[20:15:55] 合约: 5mK7...9xPd
+[20:15:55] 安全评分: 92/100
+[20:15:55] 持仓集中度: 低
+[20:15:55] KOL提及: 1个（41K粉丝）
+[20:15:55] 1小时买入地址: 127个
+[20:15:55] Smart Money参与: 否
+[20:15:55] ══════════════════════════════════════
+{{/NOTE}}
+
+陈默看着屏幕。
+
+第一个信号。
+
+他不知道$PEPEGOLD最终会涨还是跌。但他的系统——"链眼"——成功地从数百个垃圾币里筛选出了这一个。
+
+他打开了Dexscreener，搜索$PEPEGOLD。
+
+市值：12万美元。刚刚部署2小时。买入地址在快速增长。K线在缓慢上升。
+
+他没有买入。
+
+因为他今天不是来赚钱的。他是来——造工具的。
+
+{{T: 第一个bug。第一个修复。第一个信号。从下午三点到晚上八点——五个小时——一个不会写代码的人，用AI做出了一个能自动扫描、分析、筛选meme币的信号系统。它还很粗糙。只跑在我的笔记本上。没有界面。只有终端。但它——在工作。它在做阿杰需要花六个小时手动做的事情。它只用了不到十秒。}}`
+},
+{
+  title: "第四章 深圳湾的咖啡",
+  content: `第三天。
+
+陈默出门了。
+
+三天没出门之后——深圳的阳光刺得他眼睛疼。
+
+他去了南山区的一家精品咖啡馆。深圳湾附近。落地窗外是一片海。
+
+他带了电脑。
+
+坐下来。点了一杯冰美式。打开Claude Code。
+
+昨晚系统检测到了三个信号。他逐一查看了结果——
+
+$PEPEGOLD：发出信号后24小时，涨了5倍。然后跌回了2倍。如果在信号发出时买入、在高点卖出——收益率500%。但高点只持续了不到20分钟。
+
+$SOLCAT：发出信号后12小时，涨了20倍。然后被开发者rug pull了——流动性被全部撤走，价格归零。系统的安全检查没有抓住这个问题。
+
+$MEMELAND：发出信号后48小时还在，市值从5万涨到了200万。持续上涨中。
+
+三个信号。一个中等、一个失败、一个大成功。
+
+{{T: 三分之二的准确率——如果只看"能不能涨"的话。但$SOLCAT是一个严重的失败——rug pull。如果有人根据我的信号买入了$SOLCAT——他们会亏掉全部本金。这不能接受。安全检查模块需要加强。}}
+
+他打字：
+
+{{NOTE}}
+## Terminal
+> 昨天的$SOLCAT信号是一个rug pull。我们的安全检查没有发现。原因是什么？怎么改进？
+{{/NOTE}}
+
+Claude分析了$SOLCAT的合约：
+
+{{NOTE}}
+## Claude
+分析结果：
+
+$SOLCAT的合约在部署时确实没有明显的恶意代码。但开发者使用了一种"延迟rug"手法：
+1. 合约部署时，流动性确实被锁定了
+2. 但锁定的LP代币被发送到了一个多签钱包
+3. 这个多签钱包只需要2/3签名即可解锁
+4. 三个签名地址中有两个属于同一个人（通过链上资金追溯可以发现）
+
+建议改进：
+1. 增加LP锁定的深度分析——不仅检查"是否锁定"，还要检查锁定方式（时间锁/多签/销毁）
+2. 增加多签钱包的关联性分析——检查签名地址之间的资金往来
+3. 增加dev历史行为分析——这个dev的地址之前是否有rug pull记录
+
+我来实现这些改进？
+{{/NOTE}}
+
+"做。"
+
+他喝了一口咖啡。
+
+冰美式的苦味让他清醒了一些。
+
+屏幕上，Claude在飞速写代码。一个新的模块——"深度安全分析器"——正在被创建。
+
+他看不懂代码。但他看得懂逻辑。
+
+就像在看一个建筑工人砌墙——你不需要知道每一块砖的型号，你只需要知道墙在按照你的设计图往上长。
+
+"你在做什么？"
+
+一个声音从旁边传来。
+
+他抬头。
+
+一个年轻女生站在旁边。手里端着一杯拿铁。短发，黑框眼镜，穿着一件印着"ANTHROPIC"字样的T恤。
+
+她看了一眼他的屏幕。
+
+"Claude Code？"她的眼睛亮了。"你也在用？"
+
+"……你认识这个？"
+
+"认识。我是做产品的。" 她拉了一把椅子坐到对面——没有等他邀请。"林舒。字节跳动，产品经理。去年离职了，现在自己做独立产品。"
+
+"陈默。"
+
+"你在做什么项目？"她探头看屏幕。"链上扫描器？Meme币的？"
+
+"你看得懂？"
+
+"我不写代码。但我看得懂项目结构。"她指了指终端上的目录树。"scanner、analyzer、social、signal——这是一个信号驱动的监控系统对吧？"
+
+陈默有点意外。
+
+"你也不写代码？"
+
+"不写。我是纯产品出身。但我用Claude Code做了三个产品——一个AI写作助手、一个Chrome插件、一个Telegram Bot。全部是Vibe Coding做的。"
+
+"赚钱了吗？"
+
+"Chrome插件——月活2万，月收入8000美金。Telegram Bot——刚上线，还没怎么赚。"
+
+"8000美金一个月？用AI写的？"
+
+"对。从第一行代码到上线，我一个人花了三周。如果请开发团队——至少三个月，花费十万美金以上。"
+
+她喝了一口拿铁。
+
+"你呢？你是什么背景？"
+
+"我——"陈默犹豫了一下，"我以前在富士康。后来——在币圈赚了点钱。现在想做点产品。"
+
+"赚了'点'钱是多少？"
+
+"……够花。"
+
+林舒笑了。
+
+"够花就行。做产品最重要的不是钱——是认知。你对meme币的认知——值多少钱？"
+
+"什么意思？"
+
+"我的意思是——"她放下杯子，"你现在用Claude Code做的这个扫描器——它的核心价值不是代码。代码谁都能让AI写。它的核心价值是——你脑子里的那套筛选逻辑。那是你在币圈摸爬滚打出来的认知。那个认知——是你的护城河。"
+
+{{T: 护城河。她说的对。代码是工具。逻辑是核心。AI可以帮我写代码，但AI不知道"前1地址持仓超过5%就是高风险"这件事——这是我和阿杰在无数次被rug pull之后总结出来的血泪教训。代码可以抄。逻辑抄不走。因为逻辑的背后是——亏过的钱。}}
+
+"你想合作吗？"林舒突然说。
+
+"什么合作？"
+
+"我帮你做产品设计——用户体验、界面、增长策略、定价。你提供核心的链上分析逻辑。Claude Code负责写代码。三个人——你、我、AI——做一个真正的产品。"
+
+"我们刚认识五分钟。"
+
+"在这个时代——五分钟就够了。"她说。"我看人很准。你的项目结构清晰、逻辑分层明确——说明你虽然不会写代码，但你的产品直觉很好。你知道自己要什么。这是最稀缺的能力。"
+
+陈默看着她。
+
+二十六七岁。说话快。直接。眼睛里有一种——饥渴。不是对钱的饥渴。是对"做出东西"的饥渴。
+
+他在币圈见过太多这种眼神。那些在凌晨三点还盯着K线图的人——不是因为贪。是因为——他们需要证明自己能做到。
+
+"你为什么离开字节？"他问。
+
+"因为字节的产品经理——不做产品。做PPT。做数据报告。做向上汇报。我他妈不是来做PPT的。我是来做产品的。"
+
+"你的Chrome插件——月收入8000美金——够活吗？"
+
+"在深圳——勉强。"她笑了，"但我不是为了'够活'才做的。我是为了——证明一个人也能做出有用的东西。不需要团队。不需要融资。只需要一台电脑和一个AI。"
+
+陈默沉默了一会儿。
+
+"好。"他说。"合作。但有一个条件。"
+
+"说。"
+
+"不拿投资。不招人。就我们两个人——加AI。能做多大做多大。赚了钱五五分。亏了算我的。"
+
+林舒伸出手。
+
+"成交。"
+
+他们握了手。
+
+窗外的深圳湾，海面上有几艘帆船在慢慢移动。阳光把海水照成了碎金色。
+
+这是陈默财富自由之后——做的第一个重要决定。
+
+不是买房。不是投资。不是享受。
+
+是——和一个陌生人握手，开始做一个产品。
+
+{{T: 我在币圈赚到三千万靠的是什么？靠的是"敢"。别人不敢冲的时候我冲了。别人不敢梭哈的时候我梭了。现在——做产品——本质上和冲meme币是一样的。你看到一个机会。你评估风险。你做出决定。然后——你all in。区别只有一个：meme币赌的是运气和信息差。做产品赌的是——认知和执行力。运气会用完。认知不会。}}`
+},
+{
+  title: "第五章 MVP",
+  content: `合作开始后的第三天。
+
+林舒发来了一份产品文档。
+
+不是PPT。是一个Notion页面。干净、清晰、每一个功能点都有优先级标注。
+
+{{PANEL}}
+## 链眼 ChainVision — 产品需求文档 v0.1
+核心定位：AI驱动的meme币信号监控平台
+目标用户：加密货币散户交易者（月交易额 > 1万美元）
+核心功能（MVP）：
+P0（必须有）：
+ - 实时新币扫描（Solana链）
+ - 四层自动筛选
+ - 信号推送（Telegram Bot）
+ - 基础Web看板
+P1（重要）：
+ - 多链支持（BSC、Base）
+ - KOL追踪模块
+ - Smart Money跟踪
+P2（可以等）：
+ - 用户自定义筛选规则
+ - 历史信号回测
+ - API接口
+商业模式：
+ - 免费版：每天3条信号
+ - Pro版：99美元/月，无限信号+高级分析
+ - Whale版：499美元/月，Smart Money跟踪+API
+{{/PANEL}}
+
+陈默看完之后——回了一条微信："你做了三年产品经理？"
+
+林舒："四年。"
+
+"这份文档——比我在任何YouTube视频里看到的都清晰。"
+
+"因为YouTube上教你的人——大部分没有真正做过产品。"
+
+"我们多久能做出MVP？"
+
+"如果每天工作12小时——两周。"
+
+"太慢了。一周。"
+
+"一周？你疯了。即使有Claude Code——"
+
+"一周。我以前在富士康——学到了一件事。deadline是最好的生产力工具。你给产线三天，他们三天做完。你给一周，他们一周做完。你给一个月——他们一个月也做不完。"
+
+林舒沉默了两秒。
+
+"好。一周。"
+
+——
+
+接下来的七天——是陈默人生中最密集的七天。
+
+比他在富士康加班赶产能的那段时间还要密集。
+
+每天的流程：
+
+早上8点：起床。看昨晚挂着的扫描器产生了多少信号。人工复核。标注准确/不准确。把结果反馈给Claude，让它优化算法。
+
+上午9-12点：和Claude Code对话。构建新功能。
+
+中午：外卖。边吃边debug。
+
+下午1-6点：继续开发。林舒负责产品设计和前端UI的需求描述。陈默负责把需求"翻译"给Claude。
+
+晚上7-11点：测试。找bug。修bug。
+
+晚上11点-凌晨1点：复盘。调整第二天的计划。
+
+他和Claude Code的对话记录，七天里达到了8万字。
+
+比他这辈子写过的所有文字加起来都多。
+
+第一天——完善后端。合约分析模块增加了"延迟rug检测"、"多签关联分析"、"dev历史行为追溯"。
+
+第二天——Telegram Bot。用户可以通过Bot实时接收信号。支持自定义通知频率。
+
+第三天——Web前端。这是林舒的主战场。她画了一套极简的UI——深色主题，数据卡片式布局，每个信号是一张卡片，包含安全评分、持仓分析、KOL动态、K线迷你图。
+
+{{NOTE}}
+## Terminal
+> 林舒画了一个前端设计稿。我拍照发给你了。请按照这个设计实现Web界面。用Next.js + TailwindCSS。
+{{/NOTE}}
+
+Claude看了设计稿之后——两个小时内写完了整个前端。
+
+陈默看着一张设计图变成一个真实可用的网页——那种感觉就像看魔术。
+
+"你在看什么？"林舒在旁边问。
+
+"在看——代码从无到有。"
+
+"习惯就好。这就是2025年。"
+
+第四天——遇到了大问题。
+
+扫描器的延迟从10秒变成了30秒。原因是Solana RPC的免费额度用完了。
+
+{{NOTE}}
+## Terminal
+[ERROR] RPC rate limit exceeded: 429 Too Many Requests
+{{/NOTE}}
+
+陈默：
+
+{{NOTE}}
+## Terminal
+> RPC被限速了。怎么解决？
+{{/NOTE}}
+
+Claude：
+
+{{NOTE}}
+## Claude
+两个方案：
+1. 升级到付费RPC服务（推荐Helius Pro，$49/月，每秒50次请求）
+2. 自建RPC节点（成本约$200/月，但没有请求限制）
+
+对于MVP阶段，建议方案1。快速且稳定。后期用户量上来后再切换到方案2。
+{{/NOTE}}
+
+陈默花了十分钟注册了Helius Pro。问题解决。
+
+{{T: 49美元一个月的RPC。200美元一个月的自建节点。这些成本——在我三千万的资产面前——是零。但如果我没有这三千万呢？如果我是一个月薪五千的普通人呢？这些成本就是门槛。Vibe Coding降低了"写代码"的门槛——但没有降低"运营产品"的门槛。服务器要钱。API要钱。域名要钱。推广要钱。AI的月费要钱。门槛不在代码里——在钱包里。我有钱。这是我的优势。但这个优势——不是每个人都有的。}}
+
+第五天——信号准确率测试。
+
+他让系统跑了24小时，产生了17个信号。
+
+手动追踪每一个信号的24小时表现——
+
+{{PANEL}}
+## 信号准确率测试（24小时）
+总信号数：17
+涨幅 > 2x：8个（47%）
+涨幅 > 5x：3个（18%）
+涨幅 > 10x：1个（6%）
+Rug Pull：1个（6%）
+横盘或微跌：7个（41%）
+综合评价：信号质量中上。但rug检测仍有遗漏。
+{{/PANEL}}
+
+47%的信号翻倍。这个比例——在meme币的世界里——已经非常好了。
+
+大多数散户的"冲对"概率不到10%。
+
+第六天——部署。
+
+{{NOTE}}
+## Terminal
+> 帮我把链眼部署到线上。后端用什么服务器？前端用什么？
+{{/NOTE}}
+
+Claude：
+
+{{NOTE}}
+## Claude
+推荐架构：
+- 后端：部署到Railway（$20/月起步，自动扩容）
+- 前端：部署到Vercel（免费tier足够MVP）
+- 数据库：Supabase（PostgreSQL，免费tier）
+- 缓存：Upstash Redis（Serverless Redis，免费tier）
+
+我来帮你配置CI/CD——每次你推送代码到GitHub，自动部署。
+{{/NOTE}}
+
+陈默不知道CI/CD是什么。不知道GitHub是什么。不知道Railway是什么。
+
+但Claude一步步教他——注册、配置、连接。
+
+两个小时后。
+
+链眼——上线了。
+
+https://chainvision.app
+
+一个真实的、可以访问的网址。
+
+第七天——最后的打磨。
+
+林舒做了一个landing page——介绍页面。文案她自己写的。
+
+"链眼 ChainVision——你的链上情报官。AI驱动的meme币信号监控。在噪音中找到信号。"
+
+简洁。有力。
+
+晚上十一点。
+
+一切就绪。
+
+陈默和林舒坐在他家的客厅里（林舒这周每天都来他家办公——因为"你家的显示器比咖啡馆大"）。
+
+"上线了。"林舒说。
+
+"上线了。"陈默看着屏幕上的网页。
+
+深色的界面。蓝色的数据流。信号卡片在页面上整齐排列。每一个卡片都是一个meme币的分析报告。
+
+他们两个人。一个AI。七天。
+
+做出了一个产品。
+
+"我们还没有用户。"林舒说。
+
+"明天开始推。"
+
+"怎么推？"
+
+"Twitter。Telegram。我在币圈有人脉。阿杰的群有200人。这200人就是我们的种子用户。"
+
+"200人够吗？"
+
+"不够。但——够开始了。"
+
+陈默站起来。走到窗边。
+
+深圳的夜景。42楼。
+
+电路板一样的城市。
+
+一周前——他坐在同一个位置，不知道该做什么。
+
+现在——他有了一个产品。一个合伙人。一个方向。
+
+{{T: 七天。从"我不会写代码"到"产品上线"。这在2020年是不可能的。在2023年——勉强可能。在2025年——这就是新常态。AI不只是工具。AI是——杠杆。它把一个人的能力放大了十倍。一百倍。你的上限不再取决于你会不会写代码。而取决于——你能不能想清楚你要做什么。想清楚了——AI帮你做。想不清楚——再多的AI也帮不了你。"想清楚"——这是2025年最值钱的技能。}}`
+},
+{
+  title: "第六章 第一个付费用户",
+  content: `上线后第三天。
+
+免费用户：47人。
+
+大部分来自阿杰的群。另外十几个是林舒在Twitter上发了一篇帖子带来的。
+
+帖子内容很简单——一张链眼的截图，配文：
+
+"一个不会写代码的人+一个产品经理+Claude Code=7天做出一个meme币信号监控平台。这就是2025年。"
+
+这条推文被转发了180多次。评论区分成了两派——
+
+"卧槽，这界面不错。真是AI写的？"
+"又是一个AI产品，三天热度，一周死。"
+"7天做出来的东西能用？垃圾代码堆出来的吧？"
+"试了一下，信号挺准的。昨天推的那个$MEMEX涨了8倍。"
+
+最后一条评论——让陈默的手机开始不停地震。
+
+私信涌进来了。
+
+"这个信号是免费的吗？Pro版多少钱？"
+"能加Telegram群吗？"
+"你们的信号命中率多少？"
+
+林舒在旁边统计数据：
+
+"Twitter帖子曝光12万。链接点击4200。注册转化1.1%。不算差——考虑到我们连正式的landing page优化都没做。"
+
+"1.1%是什么水平？"
+
+"SaaS行业平均注册转化率在2-5%之间。我们低了一些。但——我们的用户质量高。都是真正的加密交易者。不是看热闹的路人。"
+
+当天晚上——第一个付费用户出现了。
+
+{{PANEL}}
+## Stripe 收款通知
+金额：$99.00
+产品：ChainVision Pro — 月度订阅
+用户ID：user_7kM3x9
+邮箱：tr***@gmail.com
+{{/PANEL}}
+
+陈默看着这条Stripe通知。
+
+99美元。
+
+在他三千万的资产面前——这99美元连小数点后面的零头都不到。
+
+但他盯着这个数字看了很久。
+
+{{T: 这是不一样的99美元。和我在币圈赚的钱完全不一样。币圈的钱——是我从市场里"拿"走的。我赚了，就意味着有人亏了。那是零和博弈。但这99美元——是有人觉得我做的东西"有用"，自愿付钱。这是——价值交换。我提供了一个工具。他觉得这个工具值99美元。所以他付了。这种感觉——比赚150倍的感觉还好。因为它不是运气。不是信息差。不是胆量。它是——我做的东西有人愿意为它付费。这是一种全新的满足感。我从来没有过。}}
+
+"第一个付费用户。"林舒递过来一瓶啤酒。"恭喜。"
+
+"谢谢。"
+
+"别急着高兴。一个付费用户说明不了什么。十个说明有点意思。一百个说明产品成了。一千个说明你该融资了。"
+
+"我说了不融资。"
+
+"我知道。但你得有增长的意识。一个产品——如果不增长——就是在死亡。"
+
+——
+
+接下来的一周。
+
+陈默做了两件事。
+
+第一件：优化信号质量。
+
+他每天花四个小时人工复核信号。每一个被筛选出来的代币——他都手动检查合约、看持仓分布、追踪社交媒体。
+
+然后把结果反馈给Claude——"这个信号是对的，但评分应该更高"、"这个信号是错的，原因是XXX，请调整算法"。
+
+这个过程——本质上是在"训练"他的系统。
+
+不是训练AI模型——而是训练筛选逻辑。
+
+{{PANEL}}
+## 信号准确率变化
+第1周：47%翻倍率 | 6% rug pull率
+第2周（优化后）：58%翻倍率 | 2% rug pull率
+提升：翻倍率 +11% | rug pull率 -4%
+{{/PANEL}}
+
+第二件：推广。
+
+林舒接手了全部的推广工作。
+
+她的方法论——简单粗暴。
+
+"加密圈的推广——只有一个核心：展示结果。"
+
+她在Twitter上开了一个"链眼日报"系列——每天发布前一天的信号表现。
+
+"链眼日报 #Day5：昨日发出信号7个，其中4个24小时内翻倍。最佳信号：$PONKE2，涨幅1200%。完整数据👇"
+
+下面附上一张精心设计的数据图——深色背景，绿色和红色的涨跌标注。
+
+这个系列——效果炸裂。
+
+因为在加密圈——"结果"就是上帝。
+
+你说一千句"我们的AI算法很牛逼"——不如一张截图证明"昨天的信号涨了12倍"。
+
+到第二周结束：
+
+{{PANEL}}
+## 链眼 — 第二周数据
+免费用户：312人
+付费用户：23人
+月经常性收入（MRR）：$2,277
+Twitter粉丝：1,840
+Telegram群成员：189
+信号准确率（翻倍率）：58%
+{{/PANEL}}
+
+23个付费用户。MRR 2277美元。
+
+从零到每月两千多美金的收入——两周。
+
+"这个增长速度——在SaaS领域——算快的。"林舒说。"但不算特别快。加密领域的用户增长通常有爆发性——要么不来，要来一起来。我们需要一个引爆点。"
+
+"什么引爆点？"
+
+"一个大信号。一个被链眼抓住的、涨了几十倍甚至上百倍的代币。如果我们的用户中有人因为链眼赚到了大钱——他会自发地帮我们传播。"
+
+"所以——我们需要运气？"
+
+"我们需要准备好——当运气来的时候接住它。"
+
+运气来得比他们想象的快。
+
+就在那天晚上。`
+},
+{
+  title: "第七章 百倍币",
+  content: `晚上11点37分。
+
+链眼的Telegram频道推送了一条信号：
+
+{{PANEL}}
+## 🚀 链眼信号 — 高置信度
+代币：$VIRTUAL2
+链：Solana
+合约：3xK7...mN4p
+部署时间：22分钟前
+安全评分：96/100 ★★★★★
+持仓分布：健康（前10地址持仓9.2%）
+LP锁定：已销毁（永久锁定）
+Dev状态：已renounce ownership
+KOL提及：3个（@CryptoAlpha 120K粉丝 / @SolanaWhale 89K粉丝 / @MemeHunter 55K粉丝）
+Smart Money参与：检测到2个已知盈利钱包买入
+1小时买入地址：341个
+当前市值：$47,000
+综合评级：A+（历史A+信号平均涨幅：23.6x）
+{{/PANEL}}
+
+这条信号——和之前的所有信号都不一样。
+
+安全评分96分——这是链眼上线以来的最高分。
+
+Smart Money参与——以前的信号很少有这个标记。这意味着已知的"聪明钱"——那些历史战绩优秀的钱包——也在买入。
+
+三个KOL同时提及——而且其中一个有12万粉丝。
+
+综合评级A+——这是阿杰的筛选逻辑里最高的评级。A+在历史测试中平均涨幅23.6倍。
+
+陈默的手机立刻被Telegram消息淹没了。
+
+链眼的用户群里炸了：
+
+"A+信号！！这是第一个A+！！"
+"市值才4.7万？冲了！"
+"Smart Money都进了？这必须跟！"
+"等等——别急。先看看合约。"
+
+陈默没有在群里说话。
+
+他做了另一件事——他自己买了。
+
+不多。2万美元。
+
+这是他给自己定的规矩——绝不用信号来梭哈。2万美元是他的"测试仓位"。如果涨了——说明信号准确。如果亏了——2万美元对他来说是可以承受的损失。
+
+买入价格——市值47,000美元。
+
+然后他坐在屏幕前看。
+
+——
+
+接下来的12个小时——是一场教科书级别的meme币爆发。
+
+$VIRTUAL2的故事是这样的——
+
+它的名字来源于"Virtuals Protocol"——一个在Base链上很火的AI agent代币项目。$VIRTUAL2自称是"Virtuals在Solana链上的精神续作"。
+
+这种"蹭热度"的代币在meme圈非常常见。大多数蹭的都是垃圾。
+
+但这一个不同。
+
+因为$VIRTUAL2的背后——有一个真实的开发者社区。
+
+他们在发币之前就在Discord上运营了三个月。有1200个成员。有一个实际在开发的AI agent产品原型。
+
+这些信息——链眼的社交媒体分析模块部分捕捉到了（检测到Discord活跃度和Twitter互动数据），但没有完全展示给用户。
+
+陈默看了一下链眼的内部数据——
+
+{{T: 如果我能把Discord社区分析加入筛选逻辑——信号的质量会再上一个台阶。不只是看Twitter。要看Discord、Telegram、甚至Reddit。社区的深度——是meme币和"土狗"的根本区别。}}
+
+——
+
+$VIRTUAL2的市值曲线：
+
+{{NOTE}}
+## $VIRTUAL2 市值走势
+部署0小时：$47K
++1小时：$120K（+155%）
++3小时：$450K（+857%）
++6小时：$1.2M（+2,453%）
++12小时：$4.7M（+9,900%）
++24小时：$8.3M（+17,560%）
++48小时：$12M（+25,432%）
+{{/NOTE}}
+
+48小时。市值从4.7万美元涨到了1200万美元。
+
+250倍。
+
+陈默的2万美元——在他没有任何操作的情况下——变成了500万美元。
+
+当然他不会拿满——他在市值500万的时候卖出了一半，在800万的时候卖出了剩下的。
+
+总收益：大约78万美元。
+
+但这不是重点。
+
+重点是——链眼的用户们也赚了。
+
+Telegram群里的消息像洪水一样：
+
+"我跟了A+信号！进场市值5万！现在100万了！！！20倍！！！"
+"200美元变4000美元！！！链眼牛逼！！！"
+"谁还觉得这是AI垃圾？谁？站出来！"
+"这波——链眼封神。"
+
+截图满天飞。
+
+盈利截图。
+
+每一张截图都是一个活广告。
+
+——
+
+接下来的72小时——链眼的用户增长曲线几乎是垂直的。
+
+{{PANEL}}
+## 链眼 — 爆发期数据
+注册用户：47 → 312 → 2,847
+付费用户：23 → 23 → 341
+MRR：$2,277 → $2,277 → $33,759
+Twitter粉丝：1,840 → 1,840 → 12,400
+Telegram群：189 → 189 → 3,200
+{{/PANEL}}
+
+三天之内——付费用户从23人涨到了341人。MRR从2千多美金暴涨到了3.3万美金。
+
+林舒看着数据，脸上有一种她极力克制但还是忍不住的笑容。
+
+"引爆点。"她说。"我说过——需要一个大信号。来了。"
+
+"这是运气。"
+
+"运气只是催化剂。产品是基础。如果信号不准——再大的运气也没用。是你的筛选逻辑准——运气才有意义。"
+
+陈默靠在椅背上。
+
+看着Stripe的收入面板。
+
+$33,759/月。
+
+一个月前他还不知道Claude Code是什么。
+
+现在——他每个月有三万多美金的稳定收入。
+
+不是靠炒币。
+
+不是靠运气。
+
+是靠他做的产品。
+
+{{T: 33,759美元。大约24万人民币一个月。这个数字——在很多人看来已经是"财富自由"级别的月收入了。但我知道——这只是开始。341个付费用户——在加密圈这个市场里——连冰山一角都不算。全球有超过4亿的加密货币用户。其中活跃的meme币交易者——至少有几百万。如果我们能拿到其中的1%——那是几万个付费用户。几万×99美元——那是——几百万美金的月收入。但数字不重要。重要的是——我在做一件事。一件"创造价值"的事。这是我29年人生里——第一次。}}`
+},
+{
+  title: "第八章 竞争者",
+  content: `好日子没持续多久。
+
+爆发后的第五天——陈默在Twitter上看到了一个帖子。
+
+"今天正式发布——@AlphaScope，AI驱动的链上信号平台。实时扫描+安全分析+KOL追踪。支持Solana/BSC/Base。免费使用。"
+
+他点开看了一下。
+
+界面和链眼的相似度——大约80%。
+
+功能几乎一模一样。
+
+而且——免费的。
+
+"操。"
+
+他翻了一下AlphaScope的Twitter——3天前注册。0个历史帖子。但这条发布推文已经有500多个转发——因为几个大V在帮忙推。
+
+林舒也看到了。她给他打了一个电话。
+
+"看到AlphaScope了？"
+
+"看了。"
+
+"仿盘。100%的仿盘。"林舒的语气冷静但不轻松。"他们的UI风格、功能列表、甚至定位语——'在噪音中找到信号'——和我们一模一样。"
+
+"能告他们吗？"
+
+"告什么？你没有专利。没有版权保护。代码又不是你手写的——Claude Code写的代码谈不上知识产权。在加密圈——抄袭是常态。不是例外。"
+
+"那怎么办？"
+
+"两条路。第一条：打价格战。他们免费，我们降价。第二条：做差异化。做他们抄不走的东西。"
+
+"价格战——不打。免费的产品靠什么盈利？广告？流量？这条路走到最后都是死路。"
+
+"那就差异化。问题是——差异化在哪里？"
+
+陈默沉默了一会儿。
+
+他打开了AlphaScope的网站，花了一个小时仔细研究。
+
+然后他发现了——
+
+"林舒。他们的信号——不准。"
+
+"什么意思？"
+
+"我刚才对比了过去24小时的信号——AlphaScope发了32个信号。我用链眼的后台数据交叉验证——32个里面有4个是已知的rug pull。他们的安全检测模块太弱了。"
+
+"他们大概就是抄了一个表面。没有你和阿杰那套深层筛选逻辑。"
+
+"对。表面上一样。内核不一样。"
+
+{{T: 这就是林舒说的"护城河"。代码可以抄——你看到我的前端界面，找个工程师或者Claude Code就能做一个类似的。但筛选逻辑——是三年的血泪总结。$SOLCAT的"延迟rug"检测、多签钱包的关联性分析、dev历史行为追溯——这些东西不在代码的表面。它们在我的脑子里。在阿杰的经验里。在每一次被割之后的复盘笔记里。你可以抄我的界面。但你抄不走我的认知。}}
+
+"好。那我们的差异化就是——准确率。"林舒说。"我来设计一个公开的'信号透明度报告'——每周公布所有信号的表现数据。让用户自己对比。我们不需要说AlphaScope不好——我们只需要证明自己足够好。数据说话。"
+
+"好主意。"
+
+"还有——多链支持。他们号称支持三条链，但我看了他们BSC和Base的信号质量——很差。大概率只是做了一个形式。我们如果能真正做好多链——这就是另一个差异点。"
+
+——
+
+接下来的一周。
+
+陈默All in了两件事。
+
+第一件：多链支持。
+
+他和Claude Code花了四天时间，把链眼从"仅Solana"扩展到了Solana + BSC + Base三条链。
+
+这不是简单的"换一个RPC地址"。每条链的合约标准不同（Solana用Rust，BSC和Base用Solidity），DEX结构不同（Solana用Raydium/Jupiter，BSC用PancakeSwap，Base用Uniswap），数据源不同。
+
+Claude Code在这里展示了它真正的强大——它同时精通所有链的技术栈。陈默只需要说"在BSC上做同样的事情"，Claude就能自动适配。
+
+{{NOTE}}
+## Terminal
+> 链眼现在只支持Solana。我要加BSC和Base。合约分析、持仓查询、DEX数据——全部要适配这两条新链。逻辑和Solana的一样。但技术细节你来处理。
+{{/NOTE}}
+
+四天后——三链支持上线。
+
+第二件：信号透明度报告。
+
+林舒设计了一个公开的dashboard——"链眼信号回测"。
+
+每一个历史信号都可以被查询——发出时间、代币信息、当时评分、之后的价格走势。
+
+不隐藏失败的信号。全部公开。
+
+"这叫'激进透明'。"林舒说。"大多数信号平台会隐藏失败案例。我们反其道而行——全部公开。因为我们有底气。58%的翻倍率——在这个行业里是碾压级别的。你越透明——用户越信任你。信任——是SaaS最强的增长引擎。"
+
+报告发布后——效果立竿见影。
+
+多个加密媒体主动报道了链眼。
+
+"链眼ChainVision——首个公开所有信号历史数据的meme币监控平台"
+
+"激进透明：这个AI信号平台敢把失败案例放在首页"
+
+Twitter上——之前说"AI垃圾三天热度"的那些人——开始改口了。
+
+因为数据不会说谎。
+
+而链眼的数据——很好看。
+
+到月底——
+
+{{PANEL}}
+## 链眼 — 第一个月总结
+注册用户：4,721
+付费用户：612
+MRR：$60,588
+信号发出总数：487个
+翻倍率：61%
+10x信号：12个
+A+信号命中率：83%
+最佳信号：$VIRTUAL2（250x）
+{{/PANEL}}
+
+MRR六万美金。
+
+从零开始——三十天。
+
+陈默看着这个数字。
+
+然后打开了Claude Code。
+
+{{NOTE}}
+## Terminal
+> 链眼需要一个新功能。我叫它"Alpha Feed"——一个实时的、AI策划的信息流。不只是信号——还要包括市场情绪分析、鲸鱼动向摘要、热门叙事追踪。让用户打开链眼就能看到整个市场的"脉搏"。类似于加密圈的"Bloomberg Terminal"——但是给散户用的。
+{{/NOTE}}
+
+Claude：
+
+{{NOTE}}
+## Claude
+这是一个很大的功能升级。让我来规划一下架构...
+{{/NOTE}}
+
+新的代码开始在屏幕上流动。
+
+陈默喝了一口咖啡。
+
+他已经不恐惧bug了。
+
+也不恐惧竞争了。
+
+因为他明白了一件事——在AI时代，速度就是一切。你的竞争对手可以抄你的界面。但他们抄不了你的速度。当他们刚抄完你现在的版本——你的下一个版本已经上线了。
+
+Vibe Coding的核心不是"不用写代码"。
+
+是——"迭代速度无限快"。
+
+{{T: 传统的软件开发：想法→设计→开发→测试→上线。周期三个月到半年。Vibe Coding：想法→对话→上线。周期三天。当你的迭代速度是竞争对手的30倍——他们永远追不上你。不是因为你比他们聪明。而是因为你比他们快。在meme币里——快就是赚钱。在做产品里——快就是护城河。}}`
+},
+{
+  title: "第九章 阿杰",
+  content: `深圳。华强北。
+
+一家看起来很不起眼的潮汕牛肉火锅店。
+
+陈默和阿杰面对面坐着。
+
+阿杰——真名杨杰，32岁，安徽人，在深圳漂了八年。他的职业经历很魔幻——做过微商、开过奶茶店、搞过直播带货、炒过A股——全部亏了。直到2022年入了币圈，才找到了"天赋所在"。
+
+他的天赋——是对链上数据的直觉。
+
+别人看K线图看的是价格走势。阿杰看的是地址行为——谁在买、谁在卖、从哪来、到哪去。他能从一堆十六进制的交易哈希里，像猎犬一样嗅出"这个币有人在悄悄建仓"的痕迹。
+
+"默哥。"阿杰夹了一片牛肉涮了十秒。"链眼上线一个月了。我每天看着数据——有个问题想跟你说。"
+
+"说。"
+
+"信号太多了。"
+
+"太多？我们现在每天平均发15-20个信号。用户反馈——"
+
+"用户反馈是一回事。质量是另一回事。"阿杰嚼了嚼牛肉。"你知道我以前是怎么选币的吗？我每天看一百个新币。最后只选一两个告诉你们。命中率——大概六七成。链眼现在每天发二十个信号——命中率61%。看起来差不多。但有一个关键差别。"
+
+"什么差别？"
+
+"我只推'我最有把握的'。链眼推的是'所有通过筛选的'。这两个不一样。"
+
+陈默放下了筷子。
+
+"你的意思是——我们的筛选标准不够严？"
+
+"不是不够严。是——缺少'最后一层'。"阿杰从口袋里掏出手机，打开了一张笔记。"你的四层筛选——合约安全、持仓分布、社交热度、资金流入——这四层筛选的是'客观数据'。都是数字。但我选币的时候——还有第五层。"
+
+"什么第五层？"
+
+"叙事。"
+
+"叙事？"
+
+"一个meme币能不能涨——最终不取决于技术面。也不取决于持仓分布。甚至不取决于谁在喊单。它取决于——故事。"
+
+阿杰放下手机。
+
+"$VIRTUAL2为什么能涨250倍？因为它有叙事。'Virtuals的Solana续作'——这是一个故事。散户能听懂。能传播。能想象。$PEPEKING为什么能涨150倍？因为它的名字里有'PEPE'和'KING'——两个在meme文化里最强的符号。散户看到名字就想买。"
+
+"但叙事——怎么量化？"
+
+"这就是我要说的。"阿杰的眼睛亮了。"以前不能量化。现在——2025年——AI可以。"
+
+他拿起手机，打开了ChatGPT。
+
+"你看——我把一个代币的信息输入AI：名字、简介、Twitter上的讨论、社区的narrative。然后问它：'这个代币的叙事强度是多少？1到10分。'AI能给出一个评分——而且他妈的还挺准。"
+
+陈默看着他的演示。
+
+{{T: 叙事评分。用AI来判断一个meme币的"故事性"。这确实是我们缺的那一层。链眼的筛选逻辑再精密——也只是在做"排除法"。排除rug pull，排除控盘，排除没有热度的。但它没有做"选择法"——在所有通过筛选的币里，选出"最有可能爆发"的那几个。而"叙事"——就是选择法的核心指标。}}
+
+"你能把你的叙事判断逻辑——全部告诉我吗？"
+
+"默哥。"阿杰笑了。"你以为我今天请你吃火锅是为什么？"
+
+他拿出了一张纸。
+
+上面写满了字。
+
+{{PANEL}}
+## 阿杰的叙事评估框架
+维度1：名字吸引力（1-10分）
+- 是否包含爆款meme元素？（PEPE/DOGE/CAT/SHIB）
+- 是否好记、好传播？
+- 是否有谐音梗或文化梗？
+
+维度2：故事完整度（1-10分）
+- 有没有"起源故事"？（为什么做这个币）
+- 故事是否简单到一句话能说清？
+- 是否蹭了热门叙事？（AI/RWA/DePIN...）
+
+维度3：社区情绪（1-10分）
+- 社区讨论的情绪是"FOMO"还是"观望"？
+- 有没有"创始人文化"？（社区是否有领袖人物）
+- Meme传播力如何？（有没有好的梗图/视频）
+
+维度4：时机（1-10分）
+- 是否在热门叙事的上升期？
+- 市场整体情绪如何？（BTC在涨还是跌）
+- 是否有近期催化剂？（上线CEX/合作公告）
+
+综合叙事得分 = 四个维度的加权平均
+权重：名字20% + 故事30% + 社区30% + 时机20%
+{{/PANEL}}
+
+陈默看完了。
+
+"这个——比你之前告诉我的四层筛选——更难实现。因为这些都是主观判断。"
+
+"所以才需要AI啊。"阿杰说。"你用Claude Code让AI去读每个代币的Twitter讨论、Discord聊天、合约描述——然后按照我的框架打分。AI最擅长的不就是这个？读一堆文字然后给出结论？"
+
+"……你说得对。"
+
+"默哥。我有一个提议。"
+
+"说。"
+
+"我想加入你们。不是5%的分成了。我要股份。15%。全职做链眼的'首席分析师'。我负责——不断优化筛选逻辑。你负责产品和技术。林舒负责增长和设计。我们三个人——加AI——做一个真正的公司。"
+
+陈默看着他。
+
+阿杰不是一个典型的"商业人才"。他不会做PPT。不会写商业计划书。不会用Excel做财务模型。但他有一样东西——在meme币这个混沌的市场里，他的直觉比99%的人都准。
+
+"10%。"陈默说。
+
+"12%。"
+
+"10%。但——"他想了想，"如果链眼在一年内年收入超过100万美金——额外给你2%的奖励股份。最终12%。"
+
+阿杰咧嘴笑了。
+
+"成交。"
+
+他举起了啤酒杯。
+
+"默哥。我跟你说。链眼这个东西——能做大的。不只是meme币。你想——链上数据分析、AI信号、叙事评估——这套东西可以用在所有的加密资产上。DeFi、NFT、Layer2。甚至——传统股市。技术分析+AI叙事评估——这是一个通用的框架。"
+
+"一步一步来。先把meme币做到极致。"
+
+"对。先做到极致。然后——"
+
+"然后看看会发生什么。"
+
+阿杰又涮了一片牛肉。
+
+"默哥。你知道我为什么跟你混吗？"
+
+"因为我赚了三千万？"
+
+"屁。币圈赚三千万的人多了去了。我跟你混——因为你是我见过的第一个——赚了三千万之后还在认真做事的人。其他人赚了钱——买车、买房、泡妞、赌博。你赚了钱——打开电脑，学了一个叫Claude Code的东西，然后开始创业。这说明什么？"
+
+"说明什么？"
+
+"说明你不是在赚钱。你是在——证明自己。"
+
+陈默看着他。
+
+没有说话。
+
+因为阿杰说得太对了。
+
+{{T: 证明自己。三千万——证明了我在币圈能赚到钱。但它没有证明——我能创造价值。这两件事完全不同。在币圈赚钱——是从别人口袋里拿钱。创造价值——是往世界里放东西。链眼是我往世界里放的第一个东西。它还很小。很粗糙。但它是"我做的"。不是市场给我的。不是运气给我的。是我——一行代码都不会写的陈默——用AI、用认知、用经验——做出来的。这是不一样的。完全不一样的。}}`
+},
+{
+  title: "第十章 深夜复盘",
+  content: `从火锅店回来的路上。
+
+凌晨一点。
+
+深圳南山区的街道很安静。路灯把棕榈树的影子拉得很长。
+
+陈默没有打车。走路回去。
+
+他需要想一些事情。
+
+手机上有未读消息——
+
+林舒：今天的数据出来了。上线第一个月总结我做好了，明天发你看。另外——有个VC联系我了。红杉种子轮的人。他说想聊聊。
+
+陈默回了一个字：不。
+
+林舒：我知道你说不融资。但至少听听他要说什么？
+
+陈默：不。我们不需要别人的钱。我们有自己的。
+
+林舒：好吧。
+
+他把手机放进口袋。
+
+继续走。
+
+{{T: VC。风投。在创业圈——拿到融资是"成功"的标志。所有的创业故事都是这样讲的——种子轮、A轮、B轮、上市。但我不是那种创业者。我没有一个"改变世界"的愿景。我没有一个"商业计划书"。我甚至没有一个正式的公司。我只是——一个不会写代码的人，用AI做了一个工具。然后这个工具有人愿意付费。这就是全部。我不需要VC告诉我"你的TAM是多少""你的PMF验证了吗""你的CAC/LTV比是多少"。我不知道这些术语是什么意思。我也不想知道。我只知道——612个人每个月付99美元买我的服务。这就够了。}}
+
+走到公寓楼下。
+
+他没有立刻上楼。
+
+而是在楼下的7-11买了一罐啤酒。站在马路边。喝。
+
+他想到了几个人。
+
+第一个——富士康的同事老张。40岁。在产线上干了十二年。手指因为长期拧螺丝变了形。每个月工资5500。老张有没有想过——换一种活法？也许想过。但他没有三千万的启动资金。没有遇到阿杰。没有在咖啡馆碰到林舒。没有——
+
+{{T: 停。不要这样想。我和老张的差别不是"运气"。是——选择。我选择了在凌晨两点打开Claude Code。老张选择了在凌晨两点上夜班。这两个选择——哪个更"正确"？没有答案。但我知道——如果老张有一台电脑，有一个月100美元的AI订阅费，有阿杰的联系方式——他能不能做出链眼？也许不能。因为他没有meme币的认知。但他有十二年产线管理的认知。如果他用AI做一个——产线质检的自动化工具呢？一个能用手机拍照识别产品缺陷的App？他的认知不比我差。只是——他不知道他可以。}}
+
+啤酒喝完了。
+
+他把空罐子扔进垃圾桶。
+
+上楼。
+
+回到电脑前。
+
+打开了一个空白的Notion文档。
+
+标题：链眼——第二个月计划。
+
+他开始写：
+
+{{PANEL}}
+## 链眼 第二个月目标
+1. 叙事评估系统（阿杰的第五层）——Claude Code实现
+2. 多链信号质量对齐（BSC和Base的准确率追上Solana）
+3. MRR目标：$100,000
+4. 付费用户目标：1,000人
+5. 团队：正式引入阿杰（首席分析师）
+6. 新功能：Alpha Feed（AI策划的市场信息流）
+7. 新功能：用户自定义筛选规则
+8. 基础设施：从Railway迁移到AWS（为扩容做准备）
+{{/PANEL}}
+
+写完之后。
+
+他又打开了另一个文档。
+
+这个文档没有标题。
+
+他犹豫了一下。然后开始打字。
+
+"我叫陈默。29岁。大专。前富士康质检员。在meme币上赚了三千万。然后——我学会了Vibe Coding。"
+
+"这不是一个'天才程序员'的故事。因为我不是天才。我也不是程序员。"
+
+"这是一个'普通人在AI时代找到了自己的位置'的故事。"
+
+"2025年——代码不再是门槛。钱不再是门槛。学历不再是门槛。唯一的门槛是——你能不能想清楚你要做什么。"
+
+"这是我的故事。也许——也是你的故事。"
+
+他看着屏幕。
+
+然后关掉了这个文档。
+
+{{T: 不对。还不到写故事的时候。故事还没有结束。甚至还没有真正开始。链眼只是第一步。一个月。六万美金。612个用户。这些数字——在真正的商业世界里——什么都不是。Notion上躺着无数个"月入六万"的产品——三个月后都死了。活下来的是少数。成为巨头的更是万分之一。我会是那个万分之一吗？不知道。但我知道一件事——}}
+
+他关掉了Notion。
+
+打开了Claude Code。
+
+光标闪烁。
+
+等待输入。
+
+他打字：
+
+{{NOTE}}
+## Terminal
+> 开始实现叙事评估系统。这是阿杰的框架：[粘贴了阿杰的四维评估框架]。用Claude API做NLP分析。读取每个新代币的Twitter讨论、合约描述、社区内容。然后按照这四个维度打分。输出一个1-100的叙事得分。
+{{/NOTE}}
+
+代码开始在屏幕上流动。
+
+凌晨两点半。
+
+和他第一次打开Claude Code的那个夜晚——一模一样的时间。
+
+但他已经是一个不同的人了。
+
+一个月前——他不知道自己要做什么。
+
+现在——他知道了。
+
+{{T: Vibe Coding不是魔法。它不会让你一夜暴富。它也不会让你变成程序员。它只做一件事——把你脑子里的想法变成现实的速度加快了十倍。剩下的——想法本身、判断力、行业认知、执行力——还是你自己的。AI是杠杆。但杠杆的力量——取决于你撬的是什么。如果你撬的是石头——再大的杠杆也只能搬一块石头。如果你撬的是——对的事情——杠杆会把你送到你自己都想不到的高度。链眼——是我正在撬的那件事。它会送我到哪里？我不知道。但我已经在路上了。}}`
+}
+];
+
+// ===== 状态管理 =====
+const STATE_KEY = 'vibe_novel_reader_state';
+
+function loadState() {
+  try {
+    return JSON.parse(localStorage.getItem(STATE_KEY)) || {};
+  } catch { return {}; }
+}
+
+function saveState(patch) {
+  const state = { ...loadState(), ...patch };
+  localStorage.setItem(STATE_KEY, JSON.stringify(state));
+}
+
+// ===== 初始化 =====
+let currentChapter = 0;
+let fontSize = 17;
+let theme = 'dark';
+let barsVisible = true;
+let settingsVisible = false;
+
+function init() {
+  const state = loadState();
+  currentChapter = state.chapter || 0;
+  fontSize = state.fontSize || 17;
+  theme = state.theme || 'dark';
+
+  applyTheme(theme);
+  applyFontSize(fontSize);
+  renderChapterList();
+  updateContinueBtn();
+}
+
+// ===== 书架 =====
+function renderChapterList() {
+  const state = loadState();
+  const lastRead = state.chapter || 0;
+  const container = document.getElementById('chapterListContainer');
+  container.innerHTML = chapters.map((ch, i) => `
+    <div class="chapter-item" onclick="openChapter(${i})">
+      <span class="ch-title">${ch.title}</span>
+      ${i === lastRead ? '<span class="ch-read">上次读到</span>' : (i < lastRead ? '<span class="ch-read" style="color:var(--text-secondary)">已读</span>' : '')}
+    </div>
+  `).join('');
+}
+
+function updateContinueBtn() {
+  const state = loadState();
+  const ch = state.chapter || 0;
+  const btn = document.getElementById('continueBtn');
+  btn.textContent = ch > 0 ? `继续阅读 · ${chapters[ch].title}` : `开始阅读`;
+}
+
+function continueReading() {
+  const state = loadState();
+  openChapter(state.chapter || 0);
+}
+
+// ===== 阅读 =====
+function openChapter(index) {
+  if (index < 0 || index >= chapters.length) return;
+  currentChapter = index;
+  saveState({ chapter: index });
+
+  const ch = chapters[index];
+  document.getElementById('readerChName').textContent = ch.title;
+
+  const content = document.getElementById('readerContent');
+  let html = `<h2>${ch.title}</h2>`;
+
+  const paragraphs = ch.content.split('\n').filter(line => line.trim() !== '');
+
+  let i = 0;
+  while (i < paragraphs.length) {
+    const trimmed = paragraphs[i].trim();
+
+    if (trimmed === '===' || trimmed === '——') {
+      html += `<div class="separator">${trimmed === '===' ? '* * *' : '——'}</div>`;
+
+    } else if (trimmed.startsWith('{{TIME:') && trimmed.endsWith('}}')) {
+      html += `<div class="time-stamp">${escapeHtml(trimmed.slice(7, -2).trim())}</div>`;
+
+    } else if (trimmed.startsWith('{{LEVELUP:') && trimmed.endsWith('}}')) {
+      html += `<div class="levelup">${escapeHtml(trimmed.slice(10, -2).trim())}</div>`;
+
+    } else if (trimmed.startsWith('{{EM:') && trimmed.endsWith('}}')) {
+      html += `<p class="emphasis">${escapeHtml(trimmed.slice(5, -2).trim())}</p>`;
+
+    } else if (trimmed.startsWith('{{T:') && trimmed.endsWith('}}')) {
+      html += `<p class="thought">${escapeHtml(trimmed.slice(4, -2).trim())}</p>`;
+
+    } else if (trimmed === '{{PANEL}}') {
+      let panelHtml = '<div class="system-panel">';
+      i++;
+      while (i < paragraphs.length && paragraphs[i].trim() !== '{{/PANEL}}') {
+        const line = paragraphs[i].trim();
+        if (line.startsWith('##')) {
+          panelHtml += `<div class="panel-title">${escapeHtml(line.slice(2).trim())}</div>`;
+        } else if (line.includes('|')) {
+          const parts = line.split('|');
+          panelHtml += `<div class="panel-line"><span>${escapeHtml(parts[0].trim())}</span><span>${escapeHtml(parts[1].trim())}</span></div>`;
+        } else {
+          panelHtml += `<div>${escapeHtml(line)}</div>`;
+        }
+        i++;
+      }
+      panelHtml += '</div>';
+      html += panelHtml;
+
+    } else if (trimmed === '{{NOTE}}') {
+      let noteHtml = '<div class="notebook">';
+      i++;
+      while (i < paragraphs.length && paragraphs[i].trim() !== '{{/NOTE}}') {
+        const line = paragraphs[i].trim();
+        if (line.startsWith('##')) {
+          noteHtml += `<div class="nb-title">${escapeHtml(line.slice(2).trim())}</div>`;
+        } else {
+          noteHtml += `<div>${escapeHtml(line)}</div>`;
+        }
+        i++;
+      }
+      noteHtml += '</div>';
+      html += noteHtml;
+
+    } else if (trimmed.startsWith('{{BAR:') && trimmed.endsWith('}}')) {
+      const inner = trimmed.slice(6, -2).trim();
+      const parts = inner.split('|');
+      if (parts.length === 2) {
+        const name = parts[0].trim();
+        const val = parts[1].trim();
+        const nums = val.match(/(\d+)\/(\d+)/);
+        const pct = nums ? (parseInt(nums[1]) / parseInt(nums[2]) * 100) : 0;
+        html += `<div class="stat-bar"><span class="stat-name">${escapeHtml(name)}</span><div class="stat-track"><div class="stat-fill" style="width:${pct}%"></div></div><span class="stat-val">${escapeHtml(val)}</span></div>`;
+      }
+
+    } else if (trimmed.startsWith('【')) {
+      html += `<p class="system-text">${escapeHtml(trimmed)}</p>`;
+
+    } else {
+      let text = escapeHtml(trimmed);
+      text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      text = text.replace(/!!(.+?)!!/g, '<span style="color:var(--accent);font-weight:600">$1</span>');
+      html += `<p>${text}</p>`;
+    }
+    i++;
+  }
+
+  html += `<div class="end-mark">— 本章完 —</div>`;
+  content.innerHTML = html;
+
+  document.getElementById('bookshelf').style.display = 'none';
+  document.getElementById('reader').style.display = 'block';
+  document.getElementById('progressBar').style.width = '0%';
+
+  document.getElementById('prevBtn').disabled = (index === 0);
+  document.getElementById('nextBtn').disabled = (index === chapters.length - 1);
+
+  const state = loadState();
+  const scrollKey = `scroll_${index}`;
+  if (state[scrollKey]) {
+    setTimeout(() => window.scrollTo(0, state[scrollKey]), 50);
+  } else {
+    window.scrollTo(0, 0);
+  }
+
+  barsVisible = true;
+  settingsVisible = false;
+  document.getElementById('settingsPanel').classList.remove('show');
+}
+
+function goBack() {
+  saveScrollPos();
+  document.getElementById('bookshelf').style.display = 'block';
+  document.getElementById('reader').style.display = 'none';
+  document.getElementById('progressBar').style.width = '0%';
+  renderChapterList();
+  updateContinueBtn();
+  window.scrollTo(0, 0);
+}
+
+function prevChapter() { openChapter(currentChapter - 1); }
+function nextChapter() { openChapter(currentChapter + 1); }
+
+function saveScrollPos() {
+  saveState({ [`scroll_${currentChapter}`]: window.scrollY });
+}
+
+let scrollTimer;
+window.addEventListener('scroll', () => {
+  if (document.getElementById('reader').style.display === 'block') {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight * 100) : 0;
+    document.getElementById('progressBar').style.width = progress + '%';
+  }
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(saveScrollPos, 300);
+});
+
+document.addEventListener('click', (e) => {
+  if (document.getElementById('reader').style.display !== 'block') return;
+  if (e.target.closest('.reader-topbar, .reader-bottombar, .settings-panel, .nav-btn, .back-btn, .size-btn, .theme-btn')) return;
+  barsVisible = !barsVisible;
+  document.getElementById('topbar').classList.toggle('hidden', !barsVisible);
+  document.getElementById('bottombar').classList.toggle('hidden', !barsVisible);
+  if (!barsVisible) {
+    settingsVisible = false;
+    document.getElementById('settingsPanel').classList.remove('show');
+  }
+});
+
+function toggleSettings() {
+  settingsVisible = !settingsVisible;
+  document.getElementById('settingsPanel').classList.toggle('show', settingsVisible);
+}
+
+function changeFontSize(delta) {
+  fontSize = Math.max(14, Math.min(24, fontSize + delta));
+  applyFontSize(fontSize);
+  saveState({ fontSize });
+}
+
+function applyFontSize(size) {
+  document.getElementById('fontSizeVal').textContent = size;
+  document.querySelectorAll('.reader-content p').forEach(p => p.style.fontSize = size + 'px');
+  document.documentElement.style.setProperty('--reader-font-size', size + 'px');
+}
+
+function setTheme(t) {
+  theme = t;
+  applyTheme(t);
+  saveState({ theme: t });
+}
+
+function applyTheme(t) {
+  document.body.className = t === 'dark' ? '' : t;
+  document.querySelectorAll('.theme-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.theme === t);
+  });
+  updateNightIcon(t);
+}
+
+function toggleNight() {
+  if (theme === 'light') {
+    saveState({ prevTheme: theme });
+    setTheme('dark');
+  } else {
+    const state = loadState();
+    const prev = state.prevTheme || 'light';
+    setTheme(prev === 'dark' ? 'light' : prev);
+  }
+}
+
+function updateNightIcon(t) {
+  const icon = document.getElementById('nightIcon');
+  if (icon) icon.textContent = (t === 'light') ? '🌙' : '☀️';
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// ===== 启动 =====
+init();
+</script>
+</body>
+</html>
